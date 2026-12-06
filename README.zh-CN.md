@@ -82,3 +82,9 @@
 ## 许可
 
 来自 SonyHeadphonesClient 的改编部分保留 MIT 许可和原有版权声明。项目原创部分的许可证尚待确定。[引用文件、上游提交和完整许可声明](THIRD_PARTY_NOTICES.md)
+
+## 反馈
+
+遇到安装或兼容性问题，欢迎反馈。提交时可以附上耳机型号和鸿蒙版本。 [GitHub Issues](https://github.com/wadasudent/sony-headphones-harmony/issues)
+
+如果这个项目对你有帮助，欢迎点一个 Star。

@@ -84,3 +84,9 @@ Sony and model names identify compatible hardware. This independent project has 
 ## License
 
 The portions adapted from SonyHeadphonesClient retain their MIT license and copyright notices. The maintainer has not yet selected a license for this project's original work. [Source files, upstream revisions, and full license notice](THIRD_PARTY_NOTICES.md)
+
+## Feedback
+
+If you run into installation or compatibility issues, please include your headphone model and HarmonyOS version when you file a report. [GitHub Issues](https://github.com/wadasudent/sony-headphones-harmony/issues)
+
+If you find this project useful, a Star is always welcome.
