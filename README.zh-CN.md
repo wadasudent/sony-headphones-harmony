@@ -1,8 +1,8 @@
-# 索尼耳机助手 · HarmonyOS
+# 鸿蒙耳机控制台
 
 [English](README.md) · 简体中文
 
-在鸿蒙手机和平板上切换聆听模式、调均衡器、看索尼耳机电量。索尼官方 Sound Connect 提供 Android 和 iOS 版本。这个社区应用通过耳机的蓝牙 MDR V2 协议，把这些日常控制带到鸿蒙上。[索尼 Sound Connect 安装说明](https://helpguide.sony.net/mdr/2984/v1/zh-cn/contents/TP1001856687.html)
+面向鸿蒙手机和平板的非官方 Sony Sound Connect 替代工具。通过蓝牙 MDR V2 协议，为支持的索尼耳机切换聆听模式、调节均衡器和查看电量。 [索尼 Sound Connect 安装说明](https://helpguide.sony.net/mdr/2984/v1/zh-cn/contents/TP1001856687.html)
 
 **当前版本 0.5.1** · **无网络权限** · [安装](#安装) · [更新记录](CHANGELOG.md)
 

@@ -1,8 +1,8 @@
-# Sony Headphones Assistant for HarmonyOS
+# Headphone Control for HarmonyOS
 
 English · [简体中文](README.zh-CN.md)
 
-Switch listening modes, adjust the equalizer, and check your Sony headphones' battery from a HarmonyOS phone or tablet. Sony lists its Sound Connect app for Android and iOS. This community app brings those everyday controls to HarmonyOS over the headphones' Bluetooth MDR V2 protocol. [Sony Sound Connect installation guide](https://helpguide.sony.net/mdr/2984/v1/en/contents/TP1001856853.html)
+An unofficial Sony Sound Connect alternative for HarmonyOS phones and tablets. Switch listening modes, adjust the equalizer, and check battery levels on compatible Sony headphones over Bluetooth MDR V2. [Sony Sound Connect installation guide](https://helpguide.sony.net/mdr/2984/v1/en/contents/TP1001856853.html)
 
 **Version 0.5.1** · **No Internet permission** · [Install](#install) · [What's new](CHANGELOG.md)
 
