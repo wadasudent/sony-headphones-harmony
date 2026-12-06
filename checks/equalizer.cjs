@@ -53,9 +53,9 @@ async function main() {
   assert.throws(() => p.equalizerCommand(0xa0, curve), /状态/);
   p.consume(frame([0x53,4,0,0]));
   const service = load('services/Headphones.ets', {
-    '@kit.AbilityKit': {}, '@kit.ConnectivityKit': {}, '@kit.BasicServicesKit': {},
+    '@kit.AbilityKit': {}, '@kit.ConnectivityKit': {}, '@kit.BasicServicesKit': {}, '@kit.ArkData': {},
     './BackgroundSession': { BackgroundSession: class {} }, './WidgetStore': {}, '../protocol/MdrCore': core,
-    '../protocol/DeviceNames': deviceNames
+    '../protocol/DeviceNames': deviceNames, '../protocol/CompatibilityReport': {}, '../protocol/BatteryRuntime': {}
   });
   const controller = new service.HeadphoneController();
   controller.protocol = ready();

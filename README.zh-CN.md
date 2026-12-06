@@ -4,15 +4,15 @@
 
 在鸿蒙手机和平板上切换聆听模式、调均衡器、看索尼耳机电量。索尼官方 Sound Connect 提供 Android 和 iOS 版本。这个社区应用通过耳机的蓝牙 MDR V2 协议，把这些日常控制带到鸿蒙上。[索尼 Sound Connect 安装说明](https://helpguide.sony.net/mdr/2984/v1/zh-cn/contents/TP1001856687.html)
 
-**当前版本 0.5.0** · **无网络权限** · [安装](#安装) · [更新记录](CHANGELOG.md)
+**当前版本 0.5.1** · **无网络权限** · [安装](#安装) · [更新记录](CHANGELOG.md)
 
 [![平板双栏界面显示 WH-1000XM6 状态、聆听模式和均衡器预设](docs/screenshots/tablet.png)](docs/screenshots/tablet.png)
 
 ## 安装
 
-下载 [0.5.0 未签名 HAP](https://github.com/wadasudent/sony-headphones-harmony/releases/download/v0.5.0/XM6Harmony-0.5.0-unsigned.hap)，为自己的设备配置调试签名后即可安装。
+下载 [0.5.1 未签名 HAP](https://github.com/wadasudent/sony-headphones-harmony/releases/download/v0.5.1/XM6Harmony-0.5.1-unsigned.hap)，为自己的设备配置调试签名后即可安装。
 
-[v0.5.0 发布说明](https://github.com/wadasudent/sony-headphones-harmony/releases/tag/v0.5.0) 提供第三方工具「小白调试助手」的签名步骤和 SHA-256 校验值。签名需要登录华为开发者账号。华为应用签名指南列出的调试证书有效期为未实名 14 天、已实名 1 年，具体以签发证书的到期日期为准。[华为调试证书说明](https://developer.huawei.com/consumer/cn/doc/app/agc-help-add-debugcert-0000001914263178/)
+[v0.5.1 发布说明](https://github.com/wadasudent/sony-headphones-harmony/releases/tag/v0.5.1) 提供第三方工具「小白调试助手」的签名指南入口和 SHA-256 校验值。签名需要登录华为开发者账号。华为应用签名指南列出的调试证书有效期为未实名 14 天、已实名 1 年，具体以签发证书的到期日期为准。[华为调试证书说明](https://developer.huawei.com/consumer/cn/doc/app/agc-help-add-debugcert-0000001914263178/)
 
 如需从源码构建并签名，请在 Windows 上使用 DevEco Studio。
 
@@ -28,6 +28,8 @@
 - 在系统蓝牙设置中配对并连接耳机，再打开助手。智能重连默认开启，优先接入上次使用的耳机。有多副可选设备且无优先设备时，请在应用内选择。
 - 长按应用图标添加服务卡片。卡片显示电量和聆听模式，断链时隐藏读数，点按可重连。
 - 在「更多 → 外观」选择深浅色模式和强调色。
+- WH-1000XM6 的首页积累足够电量样本后，会显示剩余续航估算和耗电趋势。预测精度仍在验证。
+- 在「更多 → 设备信息」预览、保存或分享耳机兼容性报告。
 
 <p align="center">
   <a href="docs/screenshots/phone.png"><img src="docs/screenshots/phone.png" width="360" alt="手机界面显示 WH-1000XM6 电量及三种聆听模式"></a>
@@ -53,7 +55,7 @@
 
 蓝牙权限（`ACCESS_BLUETOOTH`）用于查找和控制已配对耳机。后台运行权限（`KEEP_BACKGROUND_RUNNING`、`bluetoothInteraction`）用于在退到后台后维持当前的耳机控制连接，继续同步服务卡片，实际运行受系统限制。在应用内断开连接会结束这项后台任务。
 
-外观偏好、上次耳机标识和卡片读数保存在本机，连接日志仅存于内存。
+外观偏好、耳机标识、卡片读数和用于续航估算的耗电记录保存在本机。连接日志仅存于内存。
 
 ## 本地构建
 

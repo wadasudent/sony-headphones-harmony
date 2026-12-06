@@ -23,7 +23,8 @@ const kits = {
   './BackgroundSession': { BackgroundSession: class { initialize() {} stop() {} destroy() {} } },
   './WidgetStore': { widgetPreferences: () => store, WidgetSnapshot: class {}, publishWidget: async () => {} },
   '../protocol/DeviceNames': { isSonyHeadphoneName: name => name === 'WH-1000XM6' || name === 'WF-1000XM5' },
-  '../protocol/MdrCore': { Xm6Protocol: class {}, NoiseMode: { Unknown: -1 } }
+  '../protocol/MdrCore': { Xm6Protocol: class {}, NoiseMode: { Unknown: -1 } },
+  '../protocol/CompatibilityReport': {}, '../protocol/BatteryRuntime': {}, '@kit.ArkData': {}
 };
 const exportsObject = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,

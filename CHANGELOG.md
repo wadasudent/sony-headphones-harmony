@@ -1,5 +1,17 @@
 # Changes / 更新记录
 
+## 0.5.1
+
+### English
+
+- WH-1000XM6 remaining runtime and drain trends are available for testing. The app estimates runtime from local battery readings under the same codec and listening mode. Reading and sample collection have been verified on a HarmonyOS phone. Estimate accuracy is still being evaluated.
+- In **More → Device information**, preview a compatibility report with the headset's model, firmware, reported capabilities, and observed readings. Save it as a text file or share it through the system share sheet.
+
+### 简体中文
+
+- WH-1000XM6 新增剩余续航估算和耗电趋势，标记为「验证中」。估算使用相同编码和聆听模式下的本地电量记录。已在鸿蒙手机上确认电量读取和开始采样，预测精度仍在验证。
+- 在「更多 → 设备信息」预览兼容性报告，查看型号、固件、耳机上报的能力和实际读数。可保存为文本或通过系统分享。
+
 ## 0.5.0
 
 ### English

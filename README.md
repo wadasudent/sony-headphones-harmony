@@ -4,7 +4,7 @@ English · [简体中文](README.zh-CN.md)
 
 Switch listening modes, adjust the equalizer, and check your Sony headphones' battery from a HarmonyOS phone or tablet. Sony lists its Sound Connect app for Android and iOS. This community app brings those everyday controls to HarmonyOS over the headphones' Bluetooth MDR V2 protocol. [Sony Sound Connect installation guide](https://helpguide.sony.net/mdr/2984/v1/en/contents/TP1001856853.html)
 
-**Version 0.5.0** · **No Internet permission** · [Install](#install) · [What's new](CHANGELOG.md)
+**Version 0.5.1** · **No Internet permission** · [Install](#install) · [What's new](CHANGELOG.md)
 
 [![Tablet app showing WH-1000XM6 status, listening modes, and equalizer presets](docs/screenshots/tablet.png)](docs/screenshots/tablet.png)
 
@@ -12,9 +12,9 @@ Tablet view. The app interface is currently in Simplified Chinese.
 
 ## Install
 
-Download the [unsigned v0.5.0 HAP](https://github.com/wadasudent/sony-headphones-harmony/releases/download/v0.5.0/XM6Harmony-0.5.0-unsigned.hap) and apply a debug signature for your device before installing it.
+Download the [unsigned v0.5.1 HAP](https://github.com/wadasudent/sony-headphones-harmony/releases/download/v0.5.1/XM6Harmony-0.5.1-unsigned.hap) and apply a debug signature for your device before installing it.
 
-The [v0.5.0 release notes](https://github.com/wadasudent/sony-headphones-harmony/releases/tag/v0.5.0) cover signing with the third-party Xiaobai Debug Assistant and list the SHA-256 checksum. Sign in with a Huawei developer account. Huawei's app signing guide lists debug certificate validity as 14 days for unverified developers and one year for identity-verified developers. Check the expiration date on your issued certificate. [Huawei debug certificate guide](https://developer.huawei.com/consumer/cn/doc/app/agc-help-add-debugcert-0000001914263178/)
+The [v0.5.1 release notes](https://github.com/wadasudent/sony-headphones-harmony/releases/tag/v0.5.1) link to the third-party Xiaobai Debug Assistant signing guide and list the SHA-256 checksum. Sign in with a Huawei developer account. Huawei's app signing guide lists debug certificate validity as 14 days for unverified developers and one year for identity-verified developers. Check the expiration date on your issued certificate. [Huawei debug certificate guide](https://developer.huawei.com/consumer/cn/doc/app/agc-help-add-debugcert-0000001914263178/)
 
 To build and sign from source, use DevEco Studio on Windows.
 
@@ -30,6 +30,8 @@ The configured minimum is **HarmonyOS 6.0 (API 20)**. Physical-device testing ha
 - Pair and connect your headphones in system Bluetooth settings, then open the app. Auto-reconnect is enabled by default and gives priority to the last headset used. If several headsets are available and there is no preferred device, select one in the app.
 - Long-press the app icon to add a home screen widget. It shows the battery level and listening mode while connected. The readings are hidden when disconnected. Tap the widget to reconnect.
 - Choose a light or dark appearance, follow the system appearance, or change the accent color under **More → Appearance** (「更多 → 外观」).
+- On WH-1000XM6, the home screen shows remaining runtime and drain trends after enough battery samples are collected. Estimate accuracy is still being evaluated.
+- Use **More → Device information** (「更多 → 设备信息」) to preview, save, or share a headset compatibility report.
 
 <p align="center">
   <a href="docs/screenshots/phone.png"><img src="docs/screenshots/phone.png" width="360" alt="Phone app showing WH-1000XM6 battery level and all three listening modes"></a>
@@ -55,7 +57,7 @@ See the [device test notes](docs/DEVICE_TEST_2026-11-07.md) in Chinese for the t
 
 Bluetooth access (`ACCESS_BLUETOOTH`) lets the app find and control paired headphones. Background running (`KEEP_BACKGROUND_RUNNING`, `bluetoothInteraction`) lets an active control connection keep syncing the widget while the app is in the background, subject to system limits. Disconnecting in the app stops that session.
 
-Appearance preferences, the last headset identifier, and widget readings stay on the device. Connection logs are kept in memory.
+Appearance preferences, headset identifiers, widget readings, and battery drain samples used for runtime estimates stay on the device. Connection logs are kept in memory.
 
 ## Building locally
 

@@ -59,7 +59,7 @@ Push-Location -LiteralPath $PSScriptRoot
 try {
   if ($CheckOnly) {
     if (-not $nodeBinary) { throw 'DevEco Node.js runtime not found. Check -ToolHome.' }
-    foreach ($check in @('equalizer', 'widgets', 'reconnect')) {
+    foreach ($check in @('equalizer', 'widgets', 'reconnect', 'compatibility', 'battery')) {
       & $nodeBinary "checks/$check.cjs"
       if ($LASTEXITCODE -ne 0) { throw "Check failed: $check ($LASTEXITCODE)" }
     }

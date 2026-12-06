@@ -99,8 +99,9 @@ async function main() {
   const timers = new Map(), intervals = new Map(), writes = [];
   const names = load('../protocol/DeviceNames.ts', {});
   const service = load('Headphones.ets', {
-    '@kit.AbilityKit': {}, '@kit.ConnectivityKit': {}, '@kit.BasicServicesKit': {},
+    '@kit.AbilityKit': {}, '@kit.ConnectivityKit': {}, '@kit.BasicServicesKit': {}, '@kit.ArkData': {},
     '../protocol/MdrCore': core, '../protocol/DeviceNames': names,
+    '../protocol/CompatibilityReport': {}, '../protocol/BatteryRuntime': {},
     './BackgroundSession': { BackgroundSession: class { stop() {} } },
     './WidgetStore': { WidgetSnapshot: widget.WidgetSnapshot, publishWidget: async (_, value) => {
       writes.push(value);

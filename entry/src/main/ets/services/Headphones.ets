@@ -1,8 +1,11 @@
 import { abilityAccessCtrl, common } from '@kit.AbilityKit';
 import { access, a2dp, connection, socket } from '@kit.ConnectivityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { preferences } from '@kit.ArkData';
 import { BackgroundSession } from './BackgroundSession';
 import { isSonyHeadphoneName } from '../protocol/DeviceNames';
+import { buildCompatibilityReport } from '../protocol/CompatibilityReport';
+import { BatteryEstimate, BatteryRuntime } from '../protocol/BatteryRuntime';
 import { WidgetSnapshot, publishWidget, widgetPreferences } from './WidgetStore';
 import {
   MDR_UUID, MdrClock, MdrFrame, MdrLink, MdrTransport, HeadphoneSnapshot, BatteryPart,
@@ -29,6 +32,7 @@ export class HeadphoneState {
   @Trace firmware: string = '';
   @Trace battery: number = -1;
   @Trace charging: boolean = false;
+  @Trace batteryEstimate?: BatteryEstimate;
   @Trace batteryParts: BatteryPart[] = [];
   @Trace codec: string = '未读取';
   @Trace noiseMode: NoiseMode = NoiseMode.Unknown;
@@ -196,6 +200,13 @@ export class HeadphoneController {
   private reconnectAfter: number = 0;
   private audioProfile?: a2dp.A2dpSourceProfile;
   private audioChanged: () => void = () => { this.scheduleReconnect(); };
+  private batteryRuntime?: BatteryRuntime;
+  private batteryStore?: preferences.Preferences;
+  private batteryHistoryKey: string = '';
+
+  compatibilityReport(): string {
+    return this.state.connected ? buildCompatibilityReport(this.protocol.snapshot) : '';
+  }
 
   initialize(context: common.UIAbilityContext): void {
     this.context = context;
@@ -446,11 +457,14 @@ export class HeadphoneController {
         const query: number[] = capabilities[i];
         await link.request(query, query[0] + 1, query[1]);
       }
-      await this.readStatus(link);
+      const batteryRead = await this.readStatus(link);
       this.checkGeneration(generation);
       this.state.connected = true;
       this.state.connecting = false;
       this.state.message = '耳机已连接';
+      if (this.state.model.toUpperCase() === 'WH-1000XM6') {
+        this.startBatteryEstimate(device.address, batteryRead);
+      }
       if (this.context !== undefined) {
         try {
           const store = widgetPreferences(this.context);
@@ -496,6 +510,10 @@ export class HeadphoneController {
     this.state.busy = false;
     this.state.battery = -1;
     this.state.charging = false;
+    this.state.batteryEstimate = undefined;
+    this.batteryRuntime = undefined;
+    this.batteryStore = undefined;
+    this.batteryHistoryKey = '';
     this.state.batteryParts = [];
     this.state.codec = '未读取';
     this.state.noiseMode = NoiseMode.Unknown;
@@ -526,8 +544,9 @@ export class HeadphoneController {
     const generation: number = this.generation;
     this.state.busy = true;
     try {
-      await this.readStatus(link);
+      const batteryRead = await this.readStatus(link);
       this.checkGeneration(generation);
+      this.recordBatteryEstimate(batteryRead);
       this.state.error = '';
       this.updateWidget();
     } catch (error) {
@@ -603,18 +622,62 @@ export class HeadphoneController {
     } finally { if (generation === this.generation) { this.state.busy = false; } }
   }
 
-  private async readStatus(link: MdrLink): Promise<void> {
+  private async readStatus(link: MdrLink): Promise<boolean> {
     const generation: number = this.generation;
     const requests: number[][] = this.protocol.statusRequests();
+    let batteryRead = false;
     for (let i: number = 0; i < requests.length; i++) {
       const request: number[] = requests[i];
       const partBattery: boolean = request[0] === 0x22 && request[1] !== 0 && request[1] !== 8;
       const response: MdrFrame = await link.request(request, request[0] + 1, request[1], partBattery);
       this.checkGeneration(generation);
-      if (partBattery && !this.protocol.consume(response)) {
-        this.protocol.clearBattery(request[1]);
-        this.adopt(this.protocol.snapshot);
+      if (request[0] === 0x22) {
+        const valid = this.protocol.consume(response);
+        if (!partBattery) {
+          batteryRead = valid;
+        } else if (!valid) {
+          this.protocol.clearBattery(request[1]);
+          this.adopt(this.protocol.snapshot);
+        }
       }
+    }
+    return batteryRead;
+  }
+
+  private startBatteryEstimate(address: string, fresh: boolean): void {
+    this.batteryRuntime = new BatteryRuntime();
+    this.batteryHistoryKey = 'xm6_' + address;
+    if (this.context !== undefined) {
+      try {
+        this.batteryStore = preferences.getPreferencesSync(this.context, { name: 'headphone_battery' });
+        this.batteryRuntime.load(this.batteryStore.getSync(this.batteryHistoryKey, '[]') as string);
+      } catch (_) { /* Learning can continue in memory. */ }
+    }
+    this.recordBatteryEstimate(fresh);
+  }
+
+  private recordBatteryEstimate(fresh: boolean): void {
+    const runtime = this.batteryRuntime;
+    if (runtime === undefined) { return; }
+    const snapshot = this.protocol.snapshot;
+    if (!fresh || snapshot.charging) {
+      runtime.resetInterval();
+      this.state.batteryEstimate = undefined;
+      return;
+    }
+    const added = runtime.observe({
+      level: snapshot.battery,
+      charging: snapshot.charging,
+      mode: snapshot.noiseMode,
+      codec: snapshot.codec,
+      time: Date.now()
+    });
+    this.state.batteryEstimate = runtime.estimate(snapshot.battery, snapshot.noiseMode, snapshot.codec);
+    if (added && this.batteryStore !== undefined) {
+      try {
+        this.batteryStore.putSync(this.batteryHistoryKey, runtime.serialize());
+        this.batteryStore.flush().catch(() => {});
+      } catch (_) { /* The current estimate is still available. */ }
     }
   }
 
@@ -753,6 +816,12 @@ export class HeadphoneController {
   }
 
   private adopt(snapshot: HeadphoneSnapshot): void {
+    if (this.batteryRuntime !== undefined && (this.state.charging !== snapshot.charging ||
+      this.state.codec !== codecName(snapshot.codec) || this.state.noiseMode !== snapshot.noiseMode ||
+      snapshot.battery > this.state.battery)) {
+      this.batteryRuntime.resetInterval();
+      this.state.batteryEstimate = undefined;
+    }
     this.state.eqAvailable = snapshot.eqCapability && snapshot.eqEnabled && snapshot.eqPreset >= 0;
     this.state.eqPreset = snapshot.eqPreset;
     this.state.eqPresets = snapshot.eqPresets.slice();

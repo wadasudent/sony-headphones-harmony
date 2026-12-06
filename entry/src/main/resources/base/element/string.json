@@ -1,5 +1,16 @@
 {
   "string": [
+    { "name": "battery_forecast", "value": "剩余续航估算 · 验证中" },
+    { "name": "battery_forecast_basis", "value": "根据相同编码和聆听模式下的近期连接耗电估算" },
+    { "name": "battery_forecast_collecting", "value": "正在积累耗电数据" },
+    { "name": "compatibility_report", "value": "兼容性报告" },
+    { "name": "report_preview", "value": "预览兼容性报告" },
+    { "name": "report_needs_connection", "value": "连接耳机后可预览报告" },
+    { "name": "report_save", "value": "保存为文本" },
+    { "name": "report_share", "value": "分享报告" },
+    { "name": "report_saved", "value": "报告已保存" },
+    { "name": "report_save_error", "value": "保存失败，请重试或更换保存位置。" },
+    { "name": "report_share_error", "value": "暂时无法打开分享面板，可将报告保存为文本。" },
     { "name": "theme_title", "value": "外观" },
     { "name": "theme_system", "value": "跟随系统" },
     { "name": "theme_light", "value": "浅色" },
@@ -206,7 +217,7 @@
     },
     {
       "name": "privacy_body",
-      "value": "申请蓝牙权限以连接耳机。上次连接的设备标识和卡片读数仅保存在本机，用于重连与桌面展示；连接日志仅保存在内存中，不包含设备地址。不读取或上传音乐内容。"
+      "value": "申请蓝牙权限以连接耳机。耳机标识、卡片读数和续航估算用的耗电记录仅保存在本机。连接日志仅保存在内存中，不包含设备地址。不读取或上传音乐内容。"
     },
     {
       "name": "connection_logs",

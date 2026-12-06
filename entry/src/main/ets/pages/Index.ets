@@ -2,6 +2,8 @@ import { common, ConfigurationConstant } from '@kit.AbilityKit';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { HdsNavigation, HdsNavigationTitleMode, HdsTabs, hdsMaterial } from '@kit.UIDesignKit';
 import { HeadphoneState, PairedHeadphone, headphones } from '../services/Headphones';
+import { saveCompatibilityReport } from '../services/ReportExport';
+import { shareCompatibilityReport } from '../services/ShareCompatibilityReport';
 import { AccentPalette, Appearance, ColorMode, accentPalettes, appearance } from '../services/Appearance';
 import { BatteryPart, NoiseMode, EQ_FREQUENCIES, eqPresetName } from '../protocol/MdrCore';
 
@@ -13,6 +15,10 @@ struct Index {
   @Local currentTab: number = 0;
   @Local showDevices: boolean = false;
   @Local showLogs: boolean = false;
+  @Local showReport: boolean = false;
+  @Local reportText: string = '';
+  @Local reportPending: boolean = false;
+  @Local reportFeedback: Resource | undefined = undefined;
   @Local wide: boolean = false;
   @Local editingEq: boolean = false;
   @Local eqDraft: number[] = [];
@@ -42,6 +48,34 @@ struct Index {
   }
 
   private openDevices(): void { this.showDevices = true; this.refreshDevices(); }
+
+  private openReport(): void {
+    if (this.reportPending) { return; }
+    this.reportText = headphones.compatibilityReport();
+    this.reportFeedback = undefined;
+    this.showReport = this.reportText.length > 0;
+  }
+
+  private async exportReport(toFile: boolean): Promise<void> {
+    if (this.reportPending || !this.reportText) { return; }
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext | undefined;
+    this.reportFeedback = undefined;
+    this.reportPending = true;
+    try {
+      if (context === undefined) { throw new Error('UI context unavailable'); }
+      if (toFile) {
+        if (await saveCompatibilityReport(context, this.reportText)) {
+          this.reportFeedback = $r('app.string.report_saved');
+        }
+      } else {
+        await shareCompatibilityReport(context, this.reportText);
+      }
+    } catch (_) {
+      this.reportFeedback = toFile ? $r('app.string.report_save_error') : $r('app.string.report_share_error');
+    } finally {
+      this.reportPending = false;
+    }
+  }
 
   private setMode(mode: NoiseMode): void {
     headphones.setNoise(mode, this.state.ambientLevel < 0 ? 10 : this.state.ambientLevel, this.state.focusVoice);
@@ -78,7 +112,7 @@ struct Index {
         }.width(44).height(44).backgroundColor($r('app.color.surface'))
           .accessibilityText($r('app.string.more_title')).onClick(() => { this.currentTab = 1; })
       } else {
-        Text('0.5.0').fontSize(12).fontColor($r('app.color.text_secondary'))
+        Text('0.5.1').fontSize(12).fontColor($r('app.color.text_secondary'))
           .padding({ left: 12, right: 12, top: 7, bottom: 7 })
           .backgroundColor($r('app.color.surface')).borderRadius(20)
       }
@@ -127,6 +161,30 @@ struct Index {
   }
 
   @Builder
+  BatteryForecast() {
+    Column({ space: 4 }) {
+      Text($r('app.string.battery_forecast')).fontSize(12).fontColor($r('app.color.text_secondary'))
+        .width('100%')
+      if (this.state.batteryEstimate !== undefined && this.state.batteryEstimate.remainingMinutes >= 0) {
+        Text(this.state.batteryEstimate.remainingMinutes < 30 ? '不足半小时' :
+          '约 ' + (Math.round(this.state.batteryEstimate.remainingMinutes / 30) / 2) + ' 小时')
+          .fontSize(16).fontWeight(FontWeight.Medium).fontColor(this.theme.palette.color).width('100%')
+        Text($r('app.string.battery_forecast_basis')).fontSize(11).fontColor($r('app.color.text_secondary'))
+          .width('100%')
+        if (this.state.batteryEstimate.earlierDrain >= 0) {
+          Text('每小时平均耗电从 ' + this.state.batteryEstimate.earlierDrain.toFixed(1) + '% 到 ' +
+            this.state.batteryEstimate.recentDrain.toFixed(1) + '%')
+            .fontSize(11).fontColor($r('app.color.text_secondary')).width('100%')
+        }
+      } else {
+        Text($r('app.string.battery_forecast_collecting')).fontSize(12)
+          .fontColor($r('app.color.text_secondary')).width('100%')
+      }
+    }.width('100%').padding({ left: 12, right: 12, top: 10, bottom: 10 })
+      .backgroundColor($r('app.color.surface')).borderRadius(14)
+  }
+
+  @Builder
   DeviceHero() {
     Column({ space: 10 }) {
       Row({ space: 8 }) {
@@ -165,6 +223,9 @@ struct Index {
         }.width('100%').padding({ top: 2, bottom: 8 })
         if (this.state.batteryParts.length === 0 && this.state.charging) {
           Text($r('app.string.charging')).fontSize(12).fontColor($r('app.color.success'))
+        }
+        if (this.state.model.toUpperCase() === 'WH-1000XM6' && this.state.battery > 0 && !this.state.charging) {
+          this.BatteryForecast()
         }
         Button(this.state.busy ? $r('app.string.syncing') : $r('app.string.refresh_status'))
           .width('100%').height(46).fontSize(14).fontWeight(FontWeight.Medium)
@@ -579,6 +640,28 @@ struct Index {
   }
 
   @Builder
+  ReportSheet() {
+    Column({ space: 12 }) {
+      Text($r('app.string.compatibility_report')).fontSize(22).fontWeight(FontWeight.Bold)
+        .fontColor($r('app.color.text_primary')).width('100%').padding({ right: 48 })
+      Scroll() {
+        Text(this.reportText).fontSize(14).lineHeight(22).fontColor($r('app.color.text_primary')).width('100%')
+      }.layoutWeight(1).align(Alignment.TopStart).width('100%')
+      if (this.reportFeedback !== undefined) {
+        Text(this.reportFeedback).fontSize(13).fontColor($r('app.color.text_secondary')).width('100%')
+      }
+      Row({ space: 12 }) {
+        Button($r('app.string.report_save')).layoutWeight(1).height(44)
+          .fontColor(this.theme.palette.color).backgroundColor(this.theme.palette.soft)
+          .enabled(!this.reportPending).onClick(() => { this.exportReport(true); })
+        Button($r('app.string.report_share')).layoutWeight(1).height(44)
+          .fontColor($r('app.color.on_accent')).backgroundColor(this.theme.palette.color)
+          .enabled(!this.reportPending).onClick(() => { this.exportReport(false); })
+      }.width('100%')
+    }.width('100%').height('100%').padding({ left: 24, right: 24, top: 22, bottom: 20 })
+  }
+
+  @Builder
   MorePage() {
     Column({ space: 16 }) {
       this.AppearanceCard()
@@ -609,6 +692,15 @@ struct Index {
         this.InfoRow($r('app.string.firmware'), this.state.firmware || '—')
         Divider().color($r('app.color.separator'))
         this.InfoRow($r('app.string.codec'), this.state.codec)
+        Button(this.state.connected ? $r('app.string.report_preview') : $r('app.string.report_needs_connection'))
+          .width('100%').height(44).fontSize(14)
+          .fontColor(this.theme.palette.color).backgroundColor(this.theme.palette.soft)
+          .enabled(this.state.connected && !this.reportPending).onClick(() => { this.openReport(); })
+          .bindSheet($$this.showReport, this.ReportSheet(), {
+            width: this.wide ? 540 : undefined,
+            height: SheetSize.LARGE, preferType: this.wide ? SheetType.CENTER : SheetType.BOTTOM,
+            showClose: true, backgroundColor: $r('app.color.surface'), dragBar: true
+          })
         if (this.state.connected || this.state.connecting) {
           Button($r('app.string.disconnect_control')).width('100%').height(44)
             .fontSize(14).fontColor($r('app.color.error')).backgroundColor($r('app.color.error_surface'))
@@ -761,7 +853,7 @@ struct Index {
         enableComponentSafeArea: true,
         content: {
           title: { mainTitle: tab === 0 ? $r('app.string.home_title') : $r('app.string.more_title'),
-            subTitle: tab === 0 ? $r('app.string.home_subtitle') : '索尼耳机助手 · 0.5.0' },
+            subTitle: tab === 0 ? $r('app.string.home_subtitle') : '索尼耳机助手 · 0.5.1' },
           menu: { value: [{ content: { icon: $r('app.media.ic_bluetooth'), label: '选择耳机',
             action: () => { this.openDevices(); } } }] }
         },
