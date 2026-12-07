@@ -1,5 +1,19 @@
 # Changes / 更新记录
 
+## 0.5.2
+
+### English
+
+- Fixed the battery percentage and listening mode labels on the home screen so they update as the headset reports changes.
+- Automatic refresh now reads only battery, codec, and listening mode. Manual refresh still reads the full status, including EQ.
+- Removed an unused field from widget data and redundant phone layout code.
+
+### 简体中文
+
+- 修复首页电量百分比和聆听模式偶尔停留在旧值的问题，文字会随耳机上报更新。
+- 自动刷新只查询电量、编码和聆听模式。手动刷新仍会读取均衡器等完整状态。
+- 清理桌面卡片未使用的字段和首页多余的布局分支。
+
 ## 0.5.1
 
 ### English

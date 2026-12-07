@@ -87,7 +87,6 @@ async function main() {
   assert.equal(disconnected.connected, false);
   assert.equal(disconnected.batteryText, '—');
   assert.equal(disconnected.modeText, '未读取');
-  assert.equal(disconnected.battery, 0);
   assert.equal(disconnected.charging, false);
   assert.equal(disconnected.updateText, '点击重新连接');
   assert.equal(disconnected.model, 'WH-1000XM6');
@@ -155,6 +154,56 @@ async function main() {
   assert.deepEqual([...intervals.values()], [15000]);
   controller.disconnect();
   assert.equal(intervals.size, 0);
+
+  const polling = new service.HeadphoneController();
+  polling.state.connected = true;
+  polling.protocol.snapshot.functions = [0x20, 0x12, 0x57, 0xe1, 0xd1];
+  polling.protocol.snapshot.eqCapability = true;
+  polling.protocol.snapshot.touchType = 0xd1;
+  polling.protocol.snapshot.noiseType = 0x17;
+  const pollingReply = payload => {
+    const frame = new core.MdrFrame(core.TABLE1, 0, Uint8Array.from(payload));
+    if (polling.protocol.consume(frame)) { polling.adopt(polling.protocol.snapshot); }
+    return frame;
+  };
+  pollingReply([0x67, 0x17, 1, 0, 0, 0, 10]);
+  const sent = [];
+  let finishBattery;
+  let finishNoiseWrite;
+  polling.link = {
+    request: async command => {
+      sent.push(command[0]);
+      if (command[0] === 0x22) { return new Promise(resolve => { finishBattery = resolve; }); }
+      if (command[0] === 0x68) { return new Promise(resolve => { finishNoiseWrite = resolve; }); }
+      if (command[0] === 0x12) { return pollingReply([0x13, 2, 0x10]); }
+      assert.equal(command[0], 0x66, 'The automatic poll queries only battery, codec and listening mode');
+      return pollingReply([0x67, 0x17, 1, 1, 0, 0, 10]);
+    }
+  };
+  const automatic = polling.refreshStatus(false);
+  assert.equal(polling.state.busy, false, 'Automatic updates leave the controls enabled');
+  await polling.refreshStatus(false);
+  assert.deepEqual(sent, [0x22], 'Do not enqueue overlapping polls');
+  const changeMode = polling.setNoise(core.NoiseMode.Cancel, 10, false);
+  finishBattery(pollingReply([0x23, 0, 75, 0]));
+  await automatic;
+  assert.deepEqual(sent, [0x22, 0x68], 'The poll yields before querying the codec when a control is pending');
+  assert.equal(polling.state.busy, true, 'The automatic poll must not clear the write lock');
+  finishNoiseWrite(new core.MdrFrame(1, 0, new Uint8Array(0)));
+  await changeMode;
+  assert.equal(polling.state.noiseMode, core.NoiseMode.Cancel);
+  assert.equal(polling.state.busy, false);
+  polling.state.error = '上一次写入失败';
+  sent.length = 0;
+  const uninterrupted = polling.refreshStatus(false);
+  finishBattery(pollingReply([0x23, 0, 74, 0]));
+  await uninterrupted;
+  assert.deepEqual(sent, [0x22, 0x12, 0x66]);
+  assert.equal(polling.state.battery, 74);
+  assert.equal(polling.state.codec, 'LDAC');
+  assert.equal(polling.state.error, '上一次写入失败', 'Automatic updates preserve errors raised by explicit controls');
+  assert.ok(polling.protocol.statusRequests().some(command => command[0] === 0x56),
+    'Full refresh still includes the equalizer');
 
   // Recorded Table 1 frames 000015, 000022, 000131 and 000135 from the upstream WF-1000XM5 6.1.0 fixture.
   const decoder = new core.FrameDecoder();

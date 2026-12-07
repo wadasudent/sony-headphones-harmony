@@ -4,15 +4,15 @@
 
 面向鸿蒙手机和平板的非官方 Sony Sound Connect 替代工具。通过蓝牙 MDR V2 协议，为支持的索尼耳机切换聆听模式、调节均衡器和查看电量。 [索尼 Sound Connect 安装说明](https://helpguide.sony.net/mdr/2984/v1/zh-cn/contents/TP1001856687.html)
 
-**当前版本 0.5.1** · **无网络权限** · [安装](#安装) · [更新记录](CHANGELOG.md)
+**当前版本 0.5.2** · **无网络权限** · [安装](#安装) · [更新记录](CHANGELOG.md)
 
 [![平板双栏界面显示 WH-1000XM6 状态、聆听模式和均衡器预设](docs/screenshots/tablet.png)](docs/screenshots/tablet.png)
 
 ## 安装
 
-下载 [0.5.1 未签名 HAP](https://github.com/wadasudent/sony-headphones-harmony/releases/download/v0.5.1/XM6Harmony-0.5.1-unsigned.hap)，为自己的设备配置调试签名后即可安装。
+下载 [0.5.2 未签名 HAP](https://github.com/wadasudent/sony-headphones-harmony/releases/download/v0.5.2/XM6Harmony-0.5.2-unsigned.hap)，为自己的设备配置调试签名后即可安装。
 
-[v0.5.1 发布说明](https://github.com/wadasudent/sony-headphones-harmony/releases/tag/v0.5.1) 提供第三方工具「小白调试助手」的签名指南入口和 SHA-256 校验值。签名需要登录华为开发者账号。华为应用签名指南列出的调试证书有效期为未实名 14 天、已实名 1 年，具体以签发证书的到期日期为准。[华为调试证书说明](https://developer.huawei.com/consumer/cn/doc/app/agc-help-add-debugcert-0000001914263178/)
+[v0.5.2 发布说明](https://github.com/wadasudent/sony-headphones-harmony/releases/tag/v0.5.2) 提供第三方工具「小白调试助手」的签名指南入口和 SHA-256 校验值。签名需要登录华为开发者账号。华为应用签名指南列出的调试证书有效期为未实名 14 天、已实名 1 年，具体以签发证书的到期日期为准。[华为调试证书说明](https://developer.huawei.com/consumer/cn/doc/app/agc-help-add-debugcert-0000001914263178/)
 
 如需从源码构建并签名，请在 Windows 上使用 DevEco Studio。
 

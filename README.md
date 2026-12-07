@@ -4,7 +4,7 @@ English · [简体中文](README.zh-CN.md)
 
 An unofficial Sony Sound Connect alternative for HarmonyOS phones and tablets. Switch listening modes, adjust the equalizer, and check battery levels on compatible Sony headphones over Bluetooth MDR V2. [Sony Sound Connect installation guide](https://helpguide.sony.net/mdr/2984/v1/en/contents/TP1001856853.html)
 
-**Version 0.5.1** · **No Internet permission** · [Install](#install) · [What's new](CHANGELOG.md)
+**Version 0.5.2** · **No Internet permission** · [Install](#install) · [What's new](CHANGELOG.md)
 
 [![Tablet app showing WH-1000XM6 status, listening modes, and equalizer presets](docs/screenshots/tablet.png)](docs/screenshots/tablet.png)
 
@@ -12,9 +12,9 @@ Tablet view. The app interface is currently in Simplified Chinese.
 
 ## Install
 
-Download the [unsigned v0.5.1 HAP](https://github.com/wadasudent/sony-headphones-harmony/releases/download/v0.5.1/XM6Harmony-0.5.1-unsigned.hap) and apply a debug signature for your device before installing it.
+Download the [unsigned v0.5.2 HAP](https://github.com/wadasudent/sony-headphones-harmony/releases/download/v0.5.2/XM6Harmony-0.5.2-unsigned.hap) and apply a debug signature for your device before installing it.
 
-The [v0.5.1 release notes](https://github.com/wadasudent/sony-headphones-harmony/releases/tag/v0.5.1) link to the third-party Xiaobai Debug Assistant signing guide and list the SHA-256 checksum. Sign in with a Huawei developer account. Huawei's app signing guide lists debug certificate validity as 14 days for unverified developers and one year for identity-verified developers. Check the expiration date on your issued certificate. [Huawei debug certificate guide](https://developer.huawei.com/consumer/cn/doc/app/agc-help-add-debugcert-0000001914263178/)
+The [v0.5.2 release notes](https://github.com/wadasudent/sony-headphones-harmony/releases/tag/v0.5.2) link to the third-party Xiaobai Debug Assistant signing guide and list the SHA-256 checksum. Sign in with a Huawei developer account. Huawei's app signing guide lists debug certificate validity as 14 days for unverified developers and one year for identity-verified developers. Check the expiration date on your issued certificate. [Huawei debug certificate guide](https://developer.huawei.com/consumer/cn/doc/app/agc-help-add-debugcert-0000001914263178/)
 
 To build and sign from source, use DevEco Studio on Windows.
 

@@ -23,7 +23,6 @@ export class WidgetView {
   modeText: string = '未读取';
   updateText: string = '点击连接耳机';
   mode: number = -1;
-  battery: number = 0;
   charging: boolean = false;
 }
 
@@ -52,7 +51,6 @@ export function readWidget(context: common.Context, formId: string = ''): Widget
     view.connectionText = data.connected ? '最近已连接' : '未连接';
     view.model = data.model || '索尼耳机';
     view.batteryText = data.battery >= 0 ? data.battery + '%' : '—';
-    view.battery = Math.max(0, data.battery);
     view.charging = data.charging;
     if (Array.isArray(data.batteryParts)) {
       for (const part of data.batteryParts) {

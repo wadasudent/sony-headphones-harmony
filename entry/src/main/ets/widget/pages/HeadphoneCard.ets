@@ -14,7 +14,6 @@ struct HeadphoneCard {
   @LocalStorageProp('updateText') updateText: string = '点击连接耳机';
   @LocalStorageProp('charging') charging: boolean = false;
   @LocalStorageProp('mode') mode: number = -1;
-  @LocalStorageProp('battery') battery: number = 0;
   @LocalStorageProp('dimension') dimension: number = 2;
 
   private open(mode: number = -1): void {

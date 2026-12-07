@@ -185,6 +185,7 @@ export class HeadphoneController {
   private transport?: NativeTransport;
   private generation: number = 0;
   private polling: number = -1;
+  private pollingActive: boolean = false;
   private context?: common.UIAbilityContext;
   private background: BackgroundSession = new BackgroundSession();
   private widgetWriting: boolean = false;
@@ -224,7 +225,7 @@ export class HeadphoneController {
 
   onForeground(): void {
     this.foreground = true;
-    if (this.state.connected) { this.restartPolling(); this.refreshStatus(); }
+    if (this.state.connected) { this.restartPolling(); this.refreshStatus(false); }
     this.watchAudio();
     this.scheduleReconnect();
   }
@@ -463,7 +464,7 @@ export class HeadphoneController {
       this.state.connecting = false;
       this.state.message = '耳机已连接';
       if (this.state.model.toUpperCase() === 'WH-1000XM6') {
-        this.startBatteryEstimate(device.address, batteryRead);
+        this.startBatteryEstimate(device.address, batteryRead === true);
       }
       if (this.context !== undefined) {
         try {
@@ -500,6 +501,7 @@ export class HeadphoneController {
     this.background.stop();
     this.state.backgroundActive = false;
     if (this.polling >= 0) { clearInterval(this.polling); this.polling = -1; }
+    this.pollingActive = false;
     this.link?.close();
     this.link = undefined;
     this.transport?.close();
@@ -538,20 +540,27 @@ export class HeadphoneController {
     this.state.eqBands = [];
   }
 
-  async refreshStatus(): Promise<void> {
+  async refreshStatus(full: boolean = true): Promise<void> {
     const link: MdrLink | undefined = this.link;
-    if (!this.state.connected || this.state.busy || link === undefined) { return; }
+    if (!this.state.connected || this.state.busy || link === undefined || (!full && this.pollingActive)) { return; }
     const generation: number = this.generation;
-    this.state.busy = true;
+    if (full) { this.state.busy = true; }
+    else { this.pollingActive = true; }
     try {
-      const batteryRead = await this.readStatus(link);
+      const batteryRead = await this.readStatus(link, full);
       this.checkGeneration(generation);
+      if (batteryRead === undefined || (!full && this.state.busy)) { return; }
       this.recordBatteryEstimate(batteryRead);
-      this.state.error = '';
+      if (full) { this.state.error = ''; }
       this.updateWidget();
     } catch (error) {
       if (generation === this.generation) { this.failure((error as Error).message); }
-    } finally { if (generation === this.generation) { this.state.busy = false; } }
+    } finally {
+      if (generation === this.generation) {
+        if (full) { this.state.busy = false; }
+        else { this.pollingActive = false; }
+      }
+    }
   }
 
   async setNoise(mode: NoiseMode, level: number, voice: boolean): Promise<void> {
@@ -622,11 +631,13 @@ export class HeadphoneController {
     } finally { if (generation === this.generation) { this.state.busy = false; } }
   }
 
-  private async readStatus(link: MdrLink): Promise<boolean> {
+  private async readStatus(link: MdrLink, full: boolean = true): Promise<boolean | undefined> {
     const generation: number = this.generation;
-    const requests: number[][] = this.protocol.statusRequests();
+    const requests: number[][] = this.protocol.statusRequests(full);
     let batteryRead = false;
     for (let i: number = 0; i < requests.length; i++) {
+      // Finish the in-flight request, then yield to the user command already queued on the link.
+      if (!full && this.state.busy) { return undefined; }
       const request: number[] = requests[i];
       const partBattery: boolean = request[0] === 0x22 && request[1] !== 0 && request[1] !== 8;
       const response: MdrFrame = await link.request(request, request[0] + 1, request[1], partBattery);
@@ -802,7 +813,7 @@ export class HeadphoneController {
 
   private startPolling(): void {
     if (this.polling < 0) {
-      this.polling = setInterval(() => { this.refreshStatus(); }, this.foreground ? 15000 : 60000);
+      this.polling = setInterval(() => { this.refreshStatus(false); }, this.foreground ? 15000 : 60000);
     }
   }
 

@@ -112,7 +112,7 @@ struct Index {
         }.width(44).height(44).backgroundColor($r('app.color.surface'))
           .accessibilityText($r('app.string.more_title')).onClick(() => { this.currentTab = 1; })
       } else {
-        Text('0.5.1').fontSize(12).fontColor($r('app.color.text_secondary'))
+        Text('0.5.2').fontSize(12).fontColor($r('app.color.text_secondary'))
           .padding({ left: 12, right: 12, top: 7, bottom: 7 })
           .backgroundColor($r('app.color.surface')).borderRadius(20)
       }
@@ -133,12 +133,17 @@ struct Index {
   }
 
   @Builder
-  StatusItem(icon: Resource, label: Resource, value: string) {
+  StatusItem(showBattery: boolean) {
     Row({ space: 8 }) {
-      Image(icon).width(19).height(19).fillColor($r('app.color.text_secondary'))
+      Image(showBattery ? $r('app.media.ic_battery') : $r('app.media.ic_noise'))
+        .width(19).height(19).fillColor($r('app.color.text_secondary'))
       Column({ space: 3 }) {
-        Text(label).fontSize(10).fontColor($r('app.color.text_secondary'))
-        Text(value).fontSize(16).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
+        Text(showBattery ? $r('app.string.battery') : $r('app.string.listening_mode'))
+          .fontSize(10).fontColor($r('app.color.text_secondary'))
+        Text(showBattery ? (this.state.battery < 0 ? '—' : this.state.battery.toString() + '%') :
+          (this.state.noiseMode === NoiseMode.Cancel ? '降噪' : (this.state.noiseMode === NoiseMode.Ambient ? '环境声' :
+            (this.state.noiseMode === NoiseMode.Off ? '关闭' : '未读取'))))
+          .fontSize(16).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
       }.alignItems(HorizontalAlign.Start)
     }.layoutWeight(1).justifyContent(FlexAlign.Center)
   }
@@ -213,13 +218,10 @@ struct Index {
       if (this.state.connected) {
         Row({ space: 12 }) {
           if (this.state.batteryParts.length === 0) {
-            this.StatusItem($r('app.media.ic_battery'), $r('app.string.battery'),
-              this.state.battery < 0 ? '—' : this.state.battery.toString() + '%')
+            this.StatusItem(true)
             Divider().vertical(true).height(30).color($r('app.color.separator'))
           }
-          this.StatusItem($r('app.media.ic_noise'), $r('app.string.listening_mode'),
-            this.state.noiseMode === NoiseMode.Cancel ? '降噪' : (this.state.noiseMode === NoiseMode.Ambient ? '环境声' :
-              (this.state.noiseMode === NoiseMode.Off ? '关闭' : '未读取')))
+          this.StatusItem(false)
         }.width('100%').padding({ top: 2, bottom: 8 })
         if (this.state.batteryParts.length === 0 && this.state.charging) {
           Text($r('app.string.charging')).fontSize(12).fontColor($r('app.color.success'))
@@ -832,28 +834,24 @@ struct Index {
         }.width('100%').constraintSize({ maxWidth: 1200 }).height('100%')
           .padding({ left: 24, right: 24, top: 16 })
       } else {
-      Scroll() {
-        Column({ space: 16 }) {
-          if (this.state.notice.length > 0) { this.NoticeBanner() }
-          if (this.state.error.length > 0) { this.ErrorBanner() }
-          if (tab === 0) {
-            if (this.wide) {
-              Row({ space: 20 }) {
-                Column() { this.DeviceHero() }.layoutWeight(1)
-                Column() { this.ControlCards() }.layoutWeight(1)
-              }.width('100%').alignItems(VerticalAlign.Top)
-            } else { this.DeviceHero(); this.ControlCards() }
-          } else { this.MorePage() }
-        }.width('100%').constraintSize({ maxWidth: 1080 })
-          .padding({ left: 20, right: 20, top: 12, bottom: 100 })
-      }.width('100%').height('100%').scrollBar(BarState.Off)
+        Scroll() {
+          Column({ space: 16 }) {
+            if (this.state.notice.length > 0) { this.NoticeBanner() }
+            if (this.state.error.length > 0) { this.ErrorBanner() }
+            if (tab === 0) {
+              this.DeviceHero()
+              this.ControlCards()
+            } else { this.MorePage() }
+          }.width('100%').constraintSize({ maxWidth: 1080 })
+            .padding({ left: 20, right: 20, top: 12, bottom: 100 })
+        }.width('100%').height('100%').scrollBar(BarState.Off)
       }
     }.mode(NavigationMode.Stack).hideBackButton(true).titleMode(HdsNavigationTitleMode.MINI)
       .titleBar({
         enableComponentSafeArea: true,
         content: {
           title: { mainTitle: tab === 0 ? $r('app.string.home_title') : $r('app.string.more_title'),
-            subTitle: tab === 0 ? $r('app.string.home_subtitle') : '索尼耳机助手 · 0.5.1' },
+            subTitle: tab === 0 ? $r('app.string.home_subtitle') : '索尼耳机助手 · 0.5.2' },
           menu: { value: [{ content: { icon: $r('app.media.ic_bluetooth'), label: '选择耳机',
             action: () => { this.openDevices(); } } }] }
         },

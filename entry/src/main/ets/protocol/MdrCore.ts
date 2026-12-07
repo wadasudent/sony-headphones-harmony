@@ -558,9 +558,9 @@ export class Xm6Protocol {
     return true;
   }
 
-  statusRequests(): number[][] {
+  statusRequests(full: boolean = true): number[][] {
     const requests: number[][] = [];
-    if (this.supports(0x57) && this.snapshot.eqCapability) {
+    if (full && this.supports(0x57) && this.snapshot.eqCapability) {
       requests.push([0x52, 4], [0x56, 4]);
     }
     const pair: number = this.batteryInquiry(BatteryType.LeftRight);
@@ -570,6 +570,7 @@ export class Xm6Protocol {
     if (cradle >= 0) { requests.push([0x22, cradle]); }
     if (this.supports(0x12)) { requests.push([0x12, 2]); }
     if (this.snapshot.noiseType >= 0) { requests.push([0x66, this.snapshot.noiseType]); }
+    if (!full) { return requests; }
     // E1 is verified in upstream's query/set implementation. Do not guess E3/E7 layouts.
     if (this.supports(0xe1)) { requests.push([0xe6, 0]); }
     if (this.snapshot.touchType >= 0) { requests.push([0xd6, this.snapshot.touchType]); }
